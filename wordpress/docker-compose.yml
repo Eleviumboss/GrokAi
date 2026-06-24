@@ -1,0 +1,61 @@
+services:
+  db:
+    image: mysql:8.4
+    command: --mysql-native-password=ON
+    environment:
+      MYSQL_DATABASE: grokai
+      MYSQL_USER: grokai
+      MYSQL_PASSWORD: grokai
+      MYSQL_ROOT_PASSWORD: grokai_root
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ugrokai", "-pgrokai"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8088:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: grokai
+      WORDPRESS_DB_USER: grokai
+      WORDPRESS_DB_PASSWORD: grokai
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('DISALLOW_FILE_EDIT', true);
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-content/themes/grokai-seo:/var/www/html/wp-content/themes/grokai-seo
+      - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
+
+  wpcli:
+    image: wordpress:cli-php8.3
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_started
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: grokai
+      WORDPRESS_DB_USER: grokai
+      WORDPRESS_DB_PASSWORD: grokai
+    volumes:
+      - wp_data:/var/www/html
+      - ./wp-content/themes/grokai-seo:/var/www/html/wp-content/themes/grokai-seo
+      - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./scripts:/scripts
+      - ./data:/data
+    entrypoint: ["wp"]
+
+volumes:
+  db_data:
+  wp_data:

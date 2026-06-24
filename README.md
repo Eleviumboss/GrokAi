@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GrokAi WordPress SEO Project
 
-## Getting Started
+Canonical implementation: `wordpress/`.
 
-First, run the development server:
+This project intentionally copies the working pattern of `grokai.bot` at the system level:
+
+- WordPress CMS
+- Rank Math SEO setup path
+- Polylang localization path
+- sitemap / robots / schema / canonical / lastmod workflow
+- categories for `blog`, `news`, and `models`
+- seeded localized SEO pages for 11 locales
+- real WordPress posts for `blog`, `news`, and `models` so `post-sitemap.xml` is populated
+- fresh-news monitor for `grokai.bot`
+- CTA funnel to `https://allai.market/en/landing` with UTM tracking
+- independent-site wording; the project does not claim to be official Grok/xAI
+
+## Local Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd /Users/alexey/Documents/dev/GrokAi/wordpress
+make pull
+make up
+make setup
+make seed
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:8088
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Admin:
 
-## Learn More
+```text
+http://localhost:8088/wp-admin
+admin / admin
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Monitor competitor topics
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd /Users/alexey/Documents/dev/GrokAi/wordpress
+make monitor
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Autopublish news topics
 
-## Deploy on Vercel
+```bash
+cd /Users/alexey/Documents/dev/GrokAi/wordpress
+make news-cycle
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This checks `grokai.bot` as a topic radar and publishes original WordPress news
+posts for detected `/news/` topics. It does not copy competitor article text.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `wordpress/docs/WORDPRESS_SEO_SYSTEM.md`.
+See `wordpress/docs/PRODUCTION_SEO_LAUNCH_RUNBOOK.md` before production deploy,
+Search Console setup, cron, or backlink work.
